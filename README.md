@@ -1,100 +1,98 @@
 # Book Personality Match
 
-موقع ويب متكامل بيرشّح كتب بناءً على "شخصية القارئ". المستخدم بيجاوب على كويز (الأنواع المفضلة، الـ tropes، أسلوب القراءة، وتقييم كتب قرأها) والموقع بيحسب لكل كتاب نسبة توافق ويعرض أنسب الكتب.
+A full-stack web application that recommends books based on a reader's personality. Users take a short quiz about their favorite genres, tropes and reading style, rate books they have already read, and the app calculates a match score for every book in the library.
 
-A full-stack web app that recommends books based on a reader's personality quiz.
+## Tech Stack
 
-## التقنيات / Stack
-
-| الطبقة | التقنية |
+| Layer | Technology |
 |---|---|
-| Front-end | HTML5, CSS3 (responsive, dark mode), Vanilla JavaScript |
-| Back-end | PHP 7.4+ (PDO), sessions, CSRF protection |
-| Database | MySQL / MariaDB (12 جدول مترابط، Normalized) |
+| Front-end | HTML5, CSS3 (responsive, light/dark theme), vanilla JavaScript (no frameworks) |
+| Back-end | PHP 7.4+ with PDO, sessions, CSRF protection |
+| Database | MySQL / MariaDB (12 related tables, normalized) |
 
-## التشغيل على XAMPP (خطوة بخطوة)
+## Getting Started (XAMPP)
 
-1. شغّل **Apache** و **MySQL** من XAMPP Control Panel.
-2. انسخ فولدر `book-match` كامل إلى `C:\xampp\htdocs\`.
-3. افتح **phpMyAdmin** (`http://localhost/phpmyadmin`) واعمل Import للملفات بالترتيب ده:
-   1. `database/schema.sql` (بينشئ قاعدة `book_match` والجداول)
-   2. `database/seed.sql` (38 كتاب + أنواع + مستخدمين + ريفيوز تجريبية)
-4. (اختياري) لو المستخدم/الباسورد بتوع MySQL عندك مختلفين، عدّل `config/config.php`.
-5. افتح: **http://localhost/book-match/**
+1. Start **Apache** and **MySQL** from the XAMPP Control Panel.
+2. Copy the `book-match` folder into `C:\xampp\htdocs\`.
+3. Open **phpMyAdmin** (`http://localhost/phpmyadmin`) and import these files in order:
+   1. `database/schema.sql` (creates the `book_match` database and all tables)
+   2. `database/seed.sql` (sample data: 38 books, genres, tropes, demo users and reviews)
+4. If your MySQL username or password is different from the XAMPP defaults, edit `config/config.php`.
+5. Open **http://localhost/book-match/** in your browser.
 
-على WAMP نفس الخطوات والفولدر بيكون `C:\wamp64\www\`.
+On WAMP the steps are the same; the folder is `C:\wamp64\www\`.
 
-## حسابات تجريبية
+## Demo Accounts
 
-| الدور | الإيميل | الباسورد |
+| Role | Email | Password |
 |---|---|---|
-| Admin | `admin@bookmatch.test` | `Admin@123` |
-| قارئ (عنده كويز جاهز) | `sara@example.com` | `Reader@123` |
-| قارئ | `omar@example.com` | `Reader@123` |
+| Administrator | `admin@bookmatch.test` | `Admin@123` |
+| Reader (quiz already completed) | `sara@example.com` | `Reader@123` |
+| Reader | `omar@example.com` | `Reader@123` |
 
-أي حساب جديد تقدر تعمله من صفحة Sign up.
+You can also create a new account from the Sign up page.
 
-## المميزات
+## Features
 
-**للمستخدم**
-- تسجيل / دخول / خروج، تعديل البروفايل، تغيير الباسورد، حذف الحساب.
-- كويز من 4 خطوات: أنواع مفضلة، tropes، 5 أسئلة شخصية (السرعة، المزاج، العالم، العمق، العاطفة)، وتقييم كتب قرأها.
-- تحديد "نوع القارئ" (The Adventurer, The Detective, The Romantic ...).
-- توصيات مخصصة بنسبة توافق وأسباب الترشيح وشرح تفصيلي للدرجة، مع فلترة فورية بالنوع.
-- تصفح الكتب مع بحث لحظي (AJAX) وفلاتر وترتيب وتقسيم صفحات.
-- كتابة وتعديل وحذف تقييمات (CRUD كامل للـ reviews).
+**For readers**
+- Registration, login and logout; profile editing, password change and account deletion.
+- A 4-step quiz: favorite genres, favorite tropes, five personality questions (pace, tone, world, depth, emotion) and ratings for books you have read.
+- A "reader type" result (The Adventurer, The Detective, The Romantic, and more).
+- Personalized recommendations with a match percentage, the reasons behind each pick, and a score breakdown. Results can be filtered by genre instantly.
+- Book browsing with live search (AJAX), genre and trope filters, sorting and pagination.
+- Full CRUD for reviews: write, edit and delete your own rating and comment.
 
-**للأدمن** (`/admin`)
-- لوحة إحصائيات.
-- CRUD كامل للكتب (مع الأنواع والـ tropes وقيم الشخصية)، والأنواع، والـ tropes.
-- إدارة المستخدمين (تغيير الدور، حذف) ومراجعة/حذف التقييمات.
+**For administrators** (`/admin`)
+- Dashboard with site statistics.
+- Full CRUD for books (including genres, tropes and personality values), genres and tropes.
+- User management (change role, delete) and review moderation.
 
-## خوارزمية التوصية
+## How the Recommendation Works
 
-لكل كتاب بنحسب نسبة توافق من 0 لـ 100:
+Each book receives a match score from 0 to 100:
 
-| العنصر | الوزن | المعنى |
+| Signal | Weight | Meaning |
 |---|---|---|
-| Genres | 30% | الأنواع اللي القارئ بيحبها |
-| Tropes | 20% | الـ tropes المفضلة |
-| Personality | 35% | قرب الكتاب من بروفايل القارئ في الأبعاد الخمسة |
-| Community | 15% | متوسط تقييم القرّاء (مع smoothing) |
+| Genres | 30% | How well the book's genres fit the reader's favorite genres |
+| Tropes | 20% | How well the book's tropes fit the reader's favorite tropes |
+| Personality | 35% | How close the book is to the reader's profile on five dimensions |
+| Community | 15% | Average rating from other readers (smoothed so a single review does not dominate) |
 
-تقييمات القارئ نفسه بتعدّل النتيجة: كتاب قيّمه 4-5 نجوم بيزوّد وزن أنواعه وtropes بتاعته وبيقرّب بروفايله من الكتاب ده، والتقييم المنخفض بيعمل العكس. الكود في `includes/recommender.php`.
+The reader's own ratings refine the result: a book rated 4-5 stars boosts its genres and tropes and pulls the reader's profile slightly toward that book, while low ratings do the opposite. Books the reader has already rated are not recommended again. The logic lives in `includes/recommender.php`.
 
-## هيكل المشروع
+## Project Structure
 
 ```
 book-match/
 ├── index.php, books.php, book.php, quiz.php, recommendations.php,
-│   login.php, register.php, logout.php, profile.php   ← Controllers (المنطق)
-├── admin/            ← صفحات الأدمن
-├── api/              ← endpoint للبحث اللحظي (JSON)
-├── includes/         ← db, auth, helpers, validation, recommender
-│   └── models/       ← الاستعلامات (users, books, reviews, taxonomy, preferences)
-├── views/            ← قوالب العرض (HTML فقط)
+│   login.php, register.php, logout.php, profile.php   <- controllers (logic)
+├── admin/            <- administrator pages
+├── api/              <- JSON endpoint for live search
+├── includes/         <- db, auth, helpers, validation, recommender
+│   └── models/       <- database queries (users, books, reviews, taxonomy, preferences)
+├── views/            <- HTML templates (presentation only)
 ├── assets/css, assets/js
 ├── config/config.php
 └── database/schema.sql, seed.sql
 ```
 
-المنطق (controllers + models) منفصل تمامًا عن العرض (views).
+Business logic (controllers and models) is kept separate from presentation (views).
 
-## الجداول
+## Database Tables
 
 `users`, `books`, `genres`, `tropes`, `traits`, `book_genres`, `book_tropes`, `book_traits`, `user_genres`, `user_tropes`, `user_traits`, `reviews`
 
-## الأمان
+## Security
 
-- كل الاستعلامات **Prepared Statements** (PDO).
-- الباسوردات متشفّرة بـ `password_hash()` / `password_verify()`.
-- حماية **CSRF** على كل الفورمات، و`htmlspecialchars` على كل المخرجات (XSS).
-- `session_regenerate_id` عند تسجيل الدخول، وكوكيز `HttpOnly` + `SameSite`.
-- تحقق من المدخلات في المتصفح (JS) **وفي السيرفر** (PHP).
-- حماية من open redirect في صفحة الدخول.
+- All database queries use **prepared statements** (PDO).
+- Passwords are hashed with `password_hash()` and verified with `password_verify()`.
+- **CSRF** tokens on every form, and output escaping with `htmlspecialchars` to prevent XSS.
+- `session_regenerate_id()` on login; session cookies are `HttpOnly` and `SameSite`.
+- Input validation in the browser (JavaScript) **and** on the server (PHP).
+- Protection against open redirects on the login page.
 
-## ملاحظات
+## Notes
 
-- قبل نشر الموقع على سيرفر حقيقي غيّر `APP_DEBUG` إلى `false` في `config/config.php`.
-- بيانات الكتب والتقييمات التجريبية عينة للعرض، وتقدر تعدّلها من لوحة الأدمن.
-- إعادة استيراد `schema.sql` بتمسح الجداول وتنشئها من جديد.
+- Before deploying to a public server, set `APP_DEBUG` to `false` in `config/config.php` and change the demo account passwords.
+- The sample books and reviews are demo data and can be edited from the admin panel.
+- Re-importing `schema.sql` drops and recreates all tables.
